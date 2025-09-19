@@ -15,6 +15,7 @@
     <slot>
       按钮
     </slot>
+    {{ fn() }}
   </button>
   <input />
   </div>
@@ -23,7 +24,7 @@
 <script>
 import { defineComponent } from 'vue';
 
-export default defineComponent({
+const C = defineComponent({
   name: 'MyButton',
   props: {
     type: {
@@ -33,6 +34,10 @@ export default defineComponent({
     size: {
       type: String,
       default: 'medium'
+    },
+    fn: {
+      type: Function,
+      default: () => {}
     },
     disabled: Boolean
   },
@@ -49,6 +54,12 @@ export default defineComponent({
     };
   }
 });
+
+C.aa = (v) => {
+  console.log(v)
+}
+
+export default C
 </script>
 
 <style scoped>

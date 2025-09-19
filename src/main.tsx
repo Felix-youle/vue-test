@@ -2,6 +2,35 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createApp, h, reactive, ref, watch } from 'vue'
 
+const FUNCTION_TYPE_OPTIONS = [
+  // 生命周期钩子（都是函数）
+  'beforeCreate',
+  'created',
+  'beforeMount',
+  'mounted',
+  'beforeUpdate',
+  'updated',
+  'beforeUnmount',
+  'unmounted',
+  'errorCaptured',
+  'renderTracked',
+  'renderTriggered',
+  'activated',
+  'deactivated',
+
+  // 组合式API
+  'setup',
+
+  // 数据相关（函数或包含函数）
+  'data',        // 函数
+  'computed',    // 对象，值通常是函数
+  'methods',     // 对象，值都是函数
+  'watch',       // 对象，值通常是函数
+
+  // 渲染相关
+  'render'       // 函数
+]
+
 const VueCom = (props) => {
   const containerRef = useRef(null)
   const reactiveRef = useRef(null)
@@ -15,17 +44,18 @@ const VueCom = (props) => {
   useEffect(() => {
     let unmount: () => void
 
-    // import('./button.vue').then((module) => {
-    import('./input.vue').then((module) => {
+    import('./button.vue').then((module) => {
+    // import('./input.vue').then((module) => {
       const VueComponent = module.default
+
+      console.log(VueComponent)
 
       reactiveRef.current = ref(props)
 
       const app = createApp({
         render() {
           return h(VueComponent, {
-            type: reactiveRef.current.value.type,
-            vModelValue: reactiveRef.current.value.value,
+            ...reactiveRef.current.value,
             onClick: (event) => {
               // reactiveRef.current.value.type = 'primary'
             },
@@ -54,12 +84,15 @@ const App = () => {
     type: 'secondary',
     count: 1,
     value: 0,
+    fn: () => {
+      return ' fn '
+    }
   })
 
   return (
     <>
       <button onClick={() => {
-        setVueProps({ type: vueProps.type === 'secondary' ? 'primary' : 'secondary', count: vueProps.count + 1, value: vueProps.value + 1 })
+        setVueProps({ ...vueProps, type: vueProps.type === 'secondary' ? 'primary' : 'secondary', count: vueProps.count + 1, value: vueProps.value + 1 })
       }}>click</button>
       <VueCom {...vueProps} />
     </>
